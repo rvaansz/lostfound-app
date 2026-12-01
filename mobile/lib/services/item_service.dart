@@ -66,9 +66,9 @@ class ItemService {
         'category_id': '$categoryId',
         'location_id': '$locationId',
         'event_date': formatApiDate(eventDate),
-        if (eventTime != null) 'event_time': eventTime,
+        'event_time': ?eventTime,
       },
-      filePaths: {if (photoPath != null) 'photo': photoPath},
+      filePaths: {'photo': ?photoPath},
     ) as Map<String, dynamic>;
 
     return Item.fromJson(json['data'] as Map<String, dynamic>);

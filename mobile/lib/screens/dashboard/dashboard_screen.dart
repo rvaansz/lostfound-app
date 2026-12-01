@@ -9,6 +9,8 @@ import 'package:lostfound/screens/dashboard/filter_sheet.dart';
 import 'package:lostfound/screens/items/item_detail_screen.dart';
 import 'package:lostfound/widgets/item_card.dart';
 import 'package:provider/provider.dart';
+import 'package:lostfound/models/item.dart';
+import 'package:lostfound/screens/items/item_form_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -66,6 +68,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (result != null) provider.applyFilter(result);
   }
 
+  Future<void> _createReport() async {
+    final type = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.search_off),
+              title: const Text('Saya kehilangan barang'),
+              subtitle: const Text('Buat laporan kehilangan'),
+              onTap: () => Navigator.of(sheetContext).pop('lost'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.inventory_2_outlined),
+              title: const Text('Saya menemukan barang'),
+              subtitle: const Text('Buat laporan penemuan'),
+              onTap: () => Navigator.of(sheetContext).pop('found'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (type == null || !mounted) return;
+
+    final created = await Navigator.of(
+      context,
+    ).push<Item>(MaterialPageRoute(builder: (_) => ItemFormScreen(type: type)));
+    if (created == null || !mounted) return;
+
+    context.read<ItemsProvider>().switchTo(created.type);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Laporan berhasil dikirim')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = context.watch<ItemsProvider>();
@@ -90,6 +128,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onPressed: () => context.read<AuthProvider>().logout(),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _createReport,
+        icon: const Icon(Icons.add),
+        label: const Text('Lapor'),
       ),
       body: Column(
         children: [
@@ -162,7 +205,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: ListView.builder(
         controller: _scrollCtrl,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
         itemCount: items.items.length + 1,
         itemBuilder: (context, index) {
           if (index == items.items.length) return _buildFooter(items);
