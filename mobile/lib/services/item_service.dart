@@ -1,6 +1,7 @@
 import 'package:lostfound/core/api_client.dart';
 import 'package:lostfound/models/item.dart';
 import 'package:lostfound/models/item_filter.dart';
+import 'package:lostfound/core/formatters.dart';
 
 class PagedResult<T> {
   const PagedResult({
@@ -44,6 +45,33 @@ class ItemService {
       currentPage: meta['current_page'] as int,
       lastPage: meta['last_page'] as int,
     );
+  }
+
+  Future<Item> createItem({
+    required String type,
+    required String name,
+    required String description,
+    required int categoryId,
+    required int locationId,
+    required DateTime eventDate,
+    String? eventTime,
+    String? photoPath,
+  }) async {
+    final json = await _api.postMultipart(
+      '/items',
+      fields: {
+        'type': type,
+        'name': name,
+        'description': description,
+        'category_id': '$categoryId',
+        'location_id': '$locationId',
+        'event_date': formatApiDate(eventDate),
+        if (eventTime != null) 'event_time': eventTime,
+      },
+      filePaths: {if (photoPath != null) 'photo': photoPath},
+    ) as Map<String, dynamic>;
+
+    return Item.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   Future<Item> fetchItem(int id) async {

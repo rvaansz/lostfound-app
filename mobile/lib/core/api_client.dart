@@ -30,12 +30,35 @@ class ApiClient {
         http.post(_uri(path), headers: headers, body: jsonEncode(body ?? {})),
   );
 
+  Future<dynamic> postMultipart(
+    String path, {
+    required Map<String, String> fields,
+    Map<String, String> filePaths = const {},
+  }) => _send((headers) async {
+    final request = http.MultipartRequest('POST', _uri(path))
+      ..headers.addAll(headers)
+      ..fields.addAll(fields);
+
+    // Content-Type multipart (beserta boundary) diatur otomatis.
+    request.headers.remove('Content-Type');
+
+    for (final entry in filePaths.entries) {
+      request.files.add(
+        await http.MultipartFile.fromPath(entry.key, entry.value),
+      );
+    }
+
+    final streamed = await request.send();
+    return http.Response.fromStream(streamed);
+  }, timeout: const Duration(seconds: 60));
+
   Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('${ApiConfig.baseUrl}$path').replace(queryParameters: query);
 
   Future<dynamic> _send(
-    Future<http.Response> Function(Map<String, String> headers) request,
-  ) async {
+    Future<http.Response> Function(Map<String, String> headers) request, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
     final token = await _tokenStorage.read();
     final headers = {
       'Accept': 'application/json',
@@ -44,8 +67,7 @@ class ApiClient {
     };
 
     try {
-      final response = await request(headers)
-          .timeout(const Duration(seconds: 15));
+      final response = await request(headers).timeout(timeout);
       return _handle(response);
     } on TimeoutException {
       throw ApiException(0, 'Server tidak merespons. Coba lagi.');

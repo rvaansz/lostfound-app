@@ -3,7 +3,6 @@ import 'package:lostfound/core/api_client.dart';
 import 'package:lostfound/models/item.dart';
 import 'package:lostfound/services/item_service.dart';
 
-/// Kategori dan lokasi, dimuat sekali lalu dipakai untuk filter dan form.
 class MasterDataProvider extends ChangeNotifier {
   MasterDataProvider(this._service);
 
@@ -12,17 +11,29 @@ class MasterDataProvider extends ChangeNotifier {
   List<ItemCategory> categories = [];
   List<Location> locations = [];
   bool isLoaded = false;
+  bool loadFailed = false;
+  bool _loading = false;
 
   Future<void> load() async {
-    if (isLoaded) return;
+    if (isLoaded || _loading) return;
+    _loading = true;
 
     try {
       categories = await _service.fetchCategories();
       locations = await _service.fetchLocations();
       isLoaded = true;
-      notifyListeners();
+      loadFailed = false;
     } on ApiException {
-      // Dicoba lagi saat filter dibuka.
+      loadFailed = true;
     }
+
+    _loading = false;
+    notifyListeners();
+  }
+
+  Future<void> retry() async {
+    loadFailed = false;
+    notifyListeners();
+    await load();
   }
 }

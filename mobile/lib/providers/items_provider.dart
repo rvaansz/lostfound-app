@@ -31,6 +31,12 @@ class ItemsProvider extends ChangeNotifier {
     await refresh(clear: true);
   }
 
+  /// Pindah ke jenis tertentu dan muat ulang.
+  Future<void> switchTo(String value) async {
+    type = value;
+    await refresh(clear: true);
+  }
+
   Future<void> setQuery(String value) async {
     final trimmed = value.trim();
     if (trimmed == query) return;
