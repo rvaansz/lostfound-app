@@ -25,7 +25,7 @@ class ItemFilter {
   Map<String, String> toQuery() => {
     if (categoryId != null) 'category_id': '$categoryId',
     if (locationId != null) 'location_id': '$locationId',
-    if (status != null) 'status': status!,
+    'status': ?status,
     if (dateFrom != null) 'date_from': formatApiDate(dateFrom!),
     if (dateTo != null) 'date_to': formatApiDate(dateTo!),
   };

@@ -1,24 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:lostfound/core/api_client.dart';
 import 'package:lostfound/core/token_storage.dart';
 import 'package:lostfound/providers/auth_provider.dart';
+import 'package:lostfound/providers/items_provider.dart';
+import 'package:lostfound/providers/master_data_provider.dart';
 import 'package:lostfound/screens/auth/login_screen.dart';
-import 'package:lostfound/screens/home_screen.dart';
+import 'package:lostfound/screens/dashboard/dashboard_screen.dart';
+import 'package:lostfound/services/item_service.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID');
 
   final tokenStorage = TokenStorage();
   final api = ApiClient(tokenStorage);
+  final itemService = ItemService(api);
 
   runApp(
     MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: api),
+        Provider<ItemService>.value(value: itemService),
         ChangeNotifierProvider(
           create: (_) => AuthProvider(api, tokenStorage)..init(),
         ),
+        ChangeNotifierProvider(create: (_) => ItemsProvider(itemService)),
+        ChangeNotifierProvider(create: (_) => MasterDataProvider(itemService)),
       ],
       child: const LostFoundApp(),
     ),
@@ -49,7 +58,7 @@ class AuthGate extends StatelessWidget {
       case AuthStatus.unknown:
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       case AuthStatus.authenticated:
-        return const HomeScreen();
+        return const DashboardScreen();
       case AuthStatus.unauthenticated:
         return const LoginScreen();
     }
