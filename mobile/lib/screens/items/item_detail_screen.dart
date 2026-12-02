@@ -6,6 +6,10 @@ import 'package:lostfound/services/item_service.dart';
 import 'package:lostfound/widgets/item_photo.dart';
 import 'package:lostfound/widgets/status_chips.dart';
 import 'package:provider/provider.dart';
+import 'package:lostfound/models/claim.dart';
+import 'package:lostfound/providers/auth_provider.dart';
+import 'package:lostfound/screens/claims/claim_form_screen.dart';
+import 'package:lostfound/screens/claims/item_claims_screen.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   const ItemDetailScreen({super.key, required this.item});
@@ -24,6 +28,72 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     super.initState();
     _item = widget.item;
     _refresh();
+  }
+
+  Future<void> _openClaimForm() async {
+    final claim = await Navigator.of(context).push<Claim>(
+      MaterialPageRoute(builder: (_) => ClaimFormScreen(item: _item)),
+    );
+    if (claim == null || !mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Klaim berhasil diajukan. Menunggu verifikasi penemu.'),
+      ),
+    );
+    _refresh();
+  }
+
+  Future<void> _openClaims() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => ItemClaimsScreen(item: _item)));
+    if (mounted) _refresh();
+  }
+
+  Widget _note(String text) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(text),
+    );
+  }
+
+  Widget _buildActions(Item item) {
+    final user = context.watch<AuthProvider>().user;
+    final isOwner = user != null && item.reporter?.id == user.id;
+    final isAdmin = user?.isAdmin ?? false;
+
+    if (item.isFound && (isOwner || isAdmin)) {
+      return OutlinedButton.icon(
+        onPressed: _openClaims,
+        icon: const Icon(Icons.fact_check_outlined),
+        label: const Text('Lihat klaim'),
+      );
+    }
+
+    if (item.isFound && item.status == 'completed') {
+      return _note('Barang ini sudah dikembalikan kepada pemiliknya.');
+    }
+
+    if (item.isFound && !isOwner) {
+      return FilledButton.icon(
+        onPressed: _openClaimForm,
+        icon: const Icon(Icons.verified_user_outlined),
+        label: const Text('Ajukan klaim'),
+      );
+    }
+
+    if (item.isLost && !isOwner && item.status == 'open') {
+      return _note(
+        'Menemukan barang ini? Buat laporan penemuan lewat tombol Lapor di '
+        'beranda agar pemiliknya bisa mengklaim.',
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 
   /// Tampilkan data dari daftar dulu, lalu perbarui agar status terbaru.
@@ -97,6 +167,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           Text('Deskripsi', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           Text(item.description),
+          const SizedBox(height: 24),
+          _buildActions(item),
         ],
       ),
     );

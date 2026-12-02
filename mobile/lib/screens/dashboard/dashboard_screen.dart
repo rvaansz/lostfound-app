@@ -68,6 +68,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (result != null) provider.applyFilter(result);
   }
 
+  Future<void> _openDetail(Item item) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)));
+    if (mounted) context.read<ItemsProvider>().refresh();
+  }
+
   Future<void> _createReport() async {
     final type = await showModalBottomSheet<String>(
       context: context,
@@ -213,12 +219,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           final item = items.items[index];
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: ItemCard(
-              item: item,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
-              ),
-            ),
+            child: ItemCard(item: item, onTap: () => _openDetail(item)),
           );
         },
       ),
