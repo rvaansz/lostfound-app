@@ -8,6 +8,7 @@ import 'package:lostfound/providers/master_data_provider.dart';
 import 'package:lostfound/screens/auth/login_screen.dart';
 import 'package:lostfound/screens/dashboard/dashboard_screen.dart';
 import 'package:lostfound/services/item_service.dart';
+import 'package:lostfound/services/claim_service.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
@@ -17,12 +18,14 @@ Future<void> main() async {
   final tokenStorage = TokenStorage();
   final api = ApiClient(tokenStorage);
   final itemService = ItemService(api);
+  final claimService = ClaimService(api);
 
   runApp(
     MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: api),
         Provider<ItemService>.value(value: itemService),
+        Provider<ClaimService>.value(value: claimService),
         ChangeNotifierProvider(
           create: (_) => AuthProvider(api, tokenStorage)..init(),
         ),
