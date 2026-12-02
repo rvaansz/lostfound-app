@@ -55,3 +55,20 @@ class TypeChip extends StatelessWidget {
         : const LabelChip(label: 'Ditemukan', color: Colors.blue);
   }
 }
+
+class ClaimStatusChip extends StatelessWidget {
+  const ClaimStatusChip({super.key, required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = switch (status) {
+      'pending' => ('Menunggu verifikasi', Colors.orange),
+      'approved' => ('Disetujui', Colors.green),
+      'rejected' => ('Ditolak', Colors.red),
+      _ => (status, Colors.grey),
+    };
+    return LabelChip(label: label, color: color);
+  }
+}
