@@ -1,7 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:lostfound/widgets/photo_picker_field.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lostfound/core/api_client.dart';
 import 'package:lostfound/core/formatters.dart';
@@ -24,7 +22,6 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
-  final _picker = ImagePicker();
 
   int? _categoryId;
   int? _locationId;
@@ -54,19 +51,6 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   void _showMessage(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-  }
-
-  Future<void> _pickPhoto(ImageSource source) async {
-    try {
-      final file = await _picker.pickImage(
-        source: source,
-        imageQuality: 80,
-        maxWidth: 1600,
-      );
-      if (file != null && mounted) setState(() => _photo = file);
-    } on PlatformException {
-      _showMessage('Tidak dapat mengakses kamera atau galeri');
-    }
   }
 
   Future<void> _pickDate() async {
@@ -154,7 +138,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildPhotoSection(),
+                PhotoPickerField(
+                  photo: _photo,
+                  onChanged: (file) => setState(() => _photo = file),
+                  enabled: !_submitting,
+                  hint: _photoRequired
+                      ? 'Foto wajib dilampirkan'
+                      : 'Tambahkan foto (opsional)',
+                ),
                 const SizedBox(height: 20),
                 TextFormField(
                   controller: _nameCtrl,
@@ -256,77 +247,6 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildPhotoSection() {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: _photo == null
-                ? ColoredBox(
-                    color: scheme.surfaceContainerHighest,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.add_a_photo_outlined,
-                            size: 48,
-                            color: scheme.outline,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _photoRequired
-                                ? 'Foto wajib dilampirkan'
-                                : 'Tambahkan foto (opsional)',
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Image.file(File(_photo!.path), fit: BoxFit.cover),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _submitting
-                    ? null
-                    : () => _pickPhoto(ImageSource.camera),
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: const Text('Kamera'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _submitting
-                    ? null
-                    : () => _pickPhoto(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Galeri'),
-              ),
-            ),
-            if (_photo != null)
-              IconButton(
-                tooltip: 'Hapus foto',
-                onPressed: _submitting
-                    ? null
-                    : () => setState(() => _photo = null),
-                icon: const Icon(Icons.delete_outline),
-              ),
-          ],
-        ),
-      ],
     );
   }
 
