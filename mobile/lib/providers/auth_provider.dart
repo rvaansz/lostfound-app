@@ -6,15 +6,39 @@ import 'package:lostfound/models/user.dart';
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider(this._api, this._tokenStorage);
+  AuthProvider(this._api, this._tokenStorage) {
+    _api.onUnauthorized = _handleUnauthorized;
+  }
 
   final ApiClient _api;
   final TokenStorage _tokenStorage;
+
+  static const _expiredMessage =
+      'Sesi Anda telah berakhir. Silakan masuk lagi.';
 
   AuthStatus status = AuthStatus.unknown;
   User? user;
   bool isLoading = false;
   String? errorMessage;
+  String? _notice;
+  bool _loggingOut = false;
+
+  /// Pesan satu kali untuk layar login (dibaca lalu dihapus).
+  String? takeNotice() {
+    final notice = _notice;
+    _notice = null;
+    return notice;
+  }
+
+  Future<void> _handleUnauthorized() async {
+    if (_loggingOut || status != AuthStatus.authenticated) return;
+
+    await _tokenStorage.clear();
+    user = null;
+    status = AuthStatus.unauthenticated;
+    _notice = _expiredMessage;
+    notifyListeners();
+  }
 
   /// Dipanggil saat aplikasi dibuka: cek token yang tersimpan.
   Future<void> init() async {
@@ -30,7 +54,10 @@ class AuthProvider extends ChangeNotifier {
       user = User.fromJson(data['user'] as Map<String, dynamic>);
       status = AuthStatus.authenticated;
     } on ApiException catch (e) {
-      if (e.statusCode == 401) await _tokenStorage.clear();
+      if (e.statusCode == 401) {
+        await _tokenStorage.clear();
+        _notice = _expiredMessage;
+      }
       status = AuthStatus.unauthenticated;
     }
     notifyListeners();
@@ -74,6 +101,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    _loggingOut = true;
     try {
       await _api.post('/logout');
     } on ApiException {
@@ -82,6 +110,7 @@ class AuthProvider extends ChangeNotifier {
     await _tokenStorage.clear();
     user = null;
     status = AuthStatus.unauthenticated;
+    _loggingOut = false;
     notifyListeners();
   }
 }

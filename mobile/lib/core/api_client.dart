@@ -22,6 +22,9 @@ class ApiClient {
 
   final TokenStorage _tokenStorage;
 
+  /// Dipanggil saat server menjawab 401 untuk request yang membawa token.
+  void Function()? onUnauthorized;
+
   Future<dynamic> get(String path, {Map<String, String>? query}) =>
       _send((headers) => http.get(_uri(path, query), headers: headers));
 
@@ -63,12 +66,15 @@ class ApiClient {
     final headers = {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
-      if (token != null) 'Authorization': 'Bearer $token',
+      'Authorization': ?(token != null ? 'Bearer $token' : null),
     };
 
     try {
       final response = await request(headers).timeout(timeout);
       return _handle(response);
+    } on ApiException catch (e) {
+      if (e.statusCode == 401 && token != null) onUnauthorized?.call();
+      rethrow;
     } on TimeoutException {
       throw ApiException(0, 'Server tidak merespons. Coba lagi.');
     } on SocketException {

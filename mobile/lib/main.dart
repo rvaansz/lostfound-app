@@ -3,13 +3,13 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:lostfound/core/api_client.dart';
 import 'package:lostfound/core/token_storage.dart';
 import 'package:lostfound/providers/auth_provider.dart';
+import 'package:lostfound/providers/history_provider.dart';
 import 'package:lostfound/providers/items_provider.dart';
 import 'package:lostfound/providers/master_data_provider.dart';
 import 'package:lostfound/screens/auth/login_screen.dart';
-import 'package:lostfound/providers/history_provider.dart';
 import 'package:lostfound/screens/home_shell.dart';
-import 'package:lostfound/services/item_service.dart';
 import 'package:lostfound/services/claim_service.dart';
+import 'package:lostfound/services/item_service.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
@@ -57,12 +57,30 @@ class LostFoundApp extends StatelessWidget {
 }
 
 /// Memilih layar berdasarkan status login.
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  AuthStatus? _previous;
+
+  @override
   Widget build(BuildContext context) {
-    switch (context.watch<AuthProvider>().status) {
+    final status = context.watch<AuthProvider>().status;
+
+    // Saat sesi berakhir, tutup layar yang masih terbuka di atas halaman utama.
+    if (_previous == AuthStatus.authenticated &&
+        status == AuthStatus.unauthenticated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+      });
+    }
+    _previous = status;
+
+    switch (status) {
       case AuthStatus.unknown:
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       case AuthStatus.authenticated:
