@@ -34,6 +34,11 @@ class ItemService {
     );
   }
 
+  Future<PagedResult<Item>> fetchMyItems({int page = 1}) async {
+    final json = await _api.get('/my/items', query: {'page': '$page'});
+    return parsePaged(json, Item.fromJson);
+  }
+
   Future<Item> createItem({
     required String type,
     required String name,
