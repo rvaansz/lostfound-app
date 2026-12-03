@@ -1,21 +1,8 @@
 import 'package:lostfound/core/api_client.dart';
+import 'package:lostfound/core/formatters.dart';
+import 'package:lostfound/core/paged_result.dart';
 import 'package:lostfound/models/item.dart';
 import 'package:lostfound/models/item_filter.dart';
-import 'package:lostfound/core/formatters.dart';
-
-class PagedResult<T> {
-  const PagedResult({
-    required this.items,
-    required this.currentPage,
-    required this.lastPage,
-  });
-
-  final List<T> items;
-  final int currentPage;
-  final int lastPage;
-
-  bool get hasMore => currentPage < lastPage;
-}
 
 class ItemService {
   ItemService(this._api);
