@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lostfound/providers/auth_provider.dart';
 import 'package:lostfound/providers/items_provider.dart';
 import 'package:lostfound/providers/master_data_provider.dart';
 import 'package:lostfound/models/item_filter.dart';
@@ -127,11 +126,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               label: Text('$filterCount'),
               child: const Icon(Icons.filter_list),
             ),
-          ),
-          IconButton(
-            tooltip: 'Keluar',
-            icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthProvider>().logout(),
           ),
         ],
       ),

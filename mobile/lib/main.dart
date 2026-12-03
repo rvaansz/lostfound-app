@@ -6,7 +6,8 @@ import 'package:lostfound/providers/auth_provider.dart';
 import 'package:lostfound/providers/items_provider.dart';
 import 'package:lostfound/providers/master_data_provider.dart';
 import 'package:lostfound/screens/auth/login_screen.dart';
-import 'package:lostfound/screens/dashboard/dashboard_screen.dart';
+import 'package:lostfound/providers/history_provider.dart';
+import 'package:lostfound/screens/home_shell.dart';
 import 'package:lostfound/services/item_service.dart';
 import 'package:lostfound/services/claim_service.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +26,10 @@ Future<void> main() async {
       providers: [
         Provider<ApiClient>.value(value: api),
         Provider<ItemService>.value(value: itemService),
+        Provider<HistoryProvider>(
+          create: (_) => HistoryProvider(itemService, claimService),
+          dispose: (_, history) => history.dispose(),
+        ),
         Provider<ClaimService>.value(value: claimService),
         ChangeNotifierProvider(
           create: (_) => AuthProvider(api, tokenStorage)..init(),
@@ -61,7 +66,7 @@ class AuthGate extends StatelessWidget {
       case AuthStatus.unknown:
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       case AuthStatus.authenticated:
-        return const DashboardScreen();
+        return const HomeShell();
       case AuthStatus.unauthenticated:
         return const LoginScreen();
     }
