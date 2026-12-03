@@ -5,10 +5,16 @@ import 'package:lostfound/widgets/item_photo.dart';
 import 'package:lostfound/widgets/status_chips.dart';
 
 class ItemCard extends StatelessWidget {
-  const ItemCard({super.key, required this.item, required this.onTap});
+  const ItemCard({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.extra,
+  });
 
   final Item item;
   final VoidCallback onTap;
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +57,14 @@ class ItemCard extends StatelessWidget {
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
-                    StatusChip(status: item.status),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        StatusChip(status: item.status),
+                        if (extra != null) extra!,
+                      ],
+                    ),
                   ],
                 ),
               ),
