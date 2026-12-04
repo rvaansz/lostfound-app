@@ -17,7 +17,7 @@ class ItemController extends Controller
         $filters = $request->validate([
             'search'      => ['nullable', 'string', 'max:100'],
             'type'        => ['nullable', 'in:lost,found'],
-            'status'      => ['nullable', 'in:open,in_verification,completed'],
+            'status' => ['nullable', 'in:open,in_verification,completed,active'],
             'category_id' => ['nullable', 'integer'],
             'location_id' => ['nullable', 'integer'],
             'date_from'   => ['nullable', 'date'],
@@ -33,7 +33,11 @@ class ItemController extends Controller
                 });
             })
             ->when($filters['type'] ?? null, fn ($q, $v) => $q->where('type', $v))
-            ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+            ->when($filters['status'] ?? null, function ($query, $status) {
+                $status === 'active'
+                    ? $query->whereIn('status', ['open', 'in_verification'])
+                    : $query->where('status', $status);
+            })
             ->when($filters['category_id'] ?? null, fn ($q, $v) => $q->where('category_id', $v))
             ->when($filters['location_id'] ?? null, fn ($q, $v) => $q->where('location_id', $v))
             ->when($filters['date_from'] ?? null, fn ($q, $v) => $q->whereDate('event_date', '>=', $v))

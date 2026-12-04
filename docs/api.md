@@ -211,7 +211,7 @@ Daftar laporan, terbaru lebih dulu, 10 data per halaman.
 | `location_id` | Filter lokasi | `1` |
 | `date_from` | Tanggal kejadian mulai dari | `2026-11-01` |
 | `date_to` | Tanggal kejadian sampai | `2026-11-30` (tidak boleh sebelum `date_from`) |
-| `status` | Status laporan | `open`, `in_verification`, `completed` |
+| `status` | Status laporan | `open`, `in_verification`, `completed`, atau `active` (gabungan `open` dan    `in_verification`) |
 | `page` | Nomor halaman | `2` |
 
 Semua parameter bersifat opsional dan bisa digabung. Contoh untuk dashboard:
