@@ -183,10 +183,8 @@ Riwayat commit memakai format [Conventional Commits](https://www.conventionalcom
 - Foto bukti klaim disimpan di penyimpanan publik, sehingga dapat dibuka oleh siapa pun yang mengetahui URL-nya.
 - Token autentikasi tidak memiliki masa berlaku dan baru tidak berlaku setelah keluar.
 - Belum ada notifikasi. Perubahan status klaim terlihat setelah membuka atau memuat ulang layar terkait.
-- Pesan kesalahan validasi dari server masih berbahasa Inggris.
-- Dashboard menampilkan laporan dari semua status, termasuk yang sudah selesai. Penyaringan status tersedia di menu filter.
 - Keputusan menyetujui klaim sepenuhnya bergantung pada penilaian penemu atau admin.
 
 ## Penulis
 
-Daniel Revanka A.P, Kelas 2024E, mata kuliah Pemrograman Aplikasi Bergerak.
+| Daniel Revanka Ardianto Putra | 24051214170 | Sistem Informasi Kelas 2024E | Project UAS Mata Kuliah Pemrograman Aplikasi Bergerak |
