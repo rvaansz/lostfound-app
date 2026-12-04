@@ -42,9 +42,9 @@ Kesalahan validasi (422):
 
 ```json
 {
-  "message": "The email field is required.",
+  "message": "Email wajib diisi.",
   "errors": {
-    "email": ["The email field is required."]
+    "email": ["Email wajib diisi."]
   }
 }
 ```
