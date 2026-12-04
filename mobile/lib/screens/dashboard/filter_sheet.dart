@@ -49,7 +49,7 @@ class _FilterSheetState extends State<FilterSheet> {
       ItemFilter(
         categoryId: _categoryId,
         locationId: _locationId,
-        status: _status,
+        status: _status ?? ItemFilter.defaultStatus,
         dateFrom: _range?.start,
         dateTo: _range?.end,
       ),
@@ -126,7 +126,10 @@ class _FilterSheetState extends State<FilterSheet> {
               label: 'Status',
               value: _status,
               items: const [
-                DropdownMenuItem<String?>(value: null, child: Text('Semua')),
+                DropdownMenuItem<String?>(
+                  value: 'active',
+                  child: Text('Belum selesai'),
+                ),
                 DropdownMenuItem<String?>(
                   value: 'open',
                   child: Text('Terbuka'),
@@ -138,6 +141,10 @@ class _FilterSheetState extends State<FilterSheet> {
                 DropdownMenuItem<String?>(
                   value: 'completed',
                   child: Text('Selesai'),
+                ),
+                DropdownMenuItem<String?>(
+                  value: 'all',
+                  child: Text('Semua status'),
                 ),
               ],
               onChanged: (v) => setState(() => _status = v),
