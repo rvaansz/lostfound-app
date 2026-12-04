@@ -104,17 +104,33 @@ class ApiClient {
       return body;
     }
 
-    var message = 'Terjadi kesalahan (${response.statusCode})';
-    if (body is Map<String, dynamic>) {
-      message = body['message'] as String? ?? message;
+    final map = body is Map<String, dynamic> ? body : null;
+    throw ApiException(
+      response.statusCode,
+      _messageFor(response.statusCode, map),
+    );
+  }
 
-      // Untuk error validasi (422), tampilkan pesan pertama dari "errors".
-      final errors = body['errors'];
-      if (errors is Map && errors.isNotEmpty) {
-        final first = errors.values.first;
-        if (first is List && first.isNotEmpty) message = first.first.toString();
-      }
+  String _messageFor(int status, Map<String, dynamic>? body) {
+    if (status == 404) return 'Data tidak ditemukan.';
+    if (status == 429) {
+      return 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
     }
-    throw ApiException(response.statusCode, message);
+    if (status >= 500) return 'Terjadi kesalahan di server. Coba lagi nanti.';
+
+    // Kesalahan validasi (422): tampilkan pesan pertama.
+    final errors = body?['errors'];
+    if (errors is Map && errors.isNotEmpty) {
+      final first = errors.values.first;
+      if (first is List && first.isNotEmpty) return first.first.toString();
+    }
+
+    final message = body?['message'];
+    if (status == 401 && message == 'Unauthenticated.') {
+      return 'Sesi Anda telah berakhir. Silakan masuk lagi.';
+    }
+    if (message is String && message.isNotEmpty) return message;
+
+    return 'Terjadi kesalahan ($status).';
   }
 }
