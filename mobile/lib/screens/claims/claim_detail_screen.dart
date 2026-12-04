@@ -8,6 +8,7 @@ import 'package:lostfound/services/claim_service.dart';
 import 'package:lostfound/widgets/item_photo.dart';
 import 'package:lostfound/widgets/status_chips.dart';
 import 'package:provider/provider.dart';
+import 'package:lostfound/screens/items/photo_viewer_screen.dart';
 
 class ClaimDetailScreen extends StatefulWidget {
   const ClaimDetailScreen({super.key, required this.claim});
@@ -143,11 +144,19 @@ class _ClaimDetailScreenState extends State<ClaimDetailScreen> {
                 Text(claim.proofDescription),
                 if (claim.proofPhotoUrl != null) ...[
                   const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: AspectRatio(
-                      aspectRatio: 4 / 3,
-                      child: ItemPhoto(url: claim.proofPhotoUrl),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            PhotoViewerScreen(url: claim.proofPhotoUrl!),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: AspectRatio(
+                        aspectRatio: 4 / 3,
+                        child: ItemPhoto(url: claim.proofPhotoUrl),
+                      ),
                     ),
                   ),
                 ],

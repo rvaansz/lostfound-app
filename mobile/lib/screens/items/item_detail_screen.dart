@@ -10,6 +10,7 @@ import 'package:lostfound/models/claim.dart';
 import 'package:lostfound/providers/auth_provider.dart';
 import 'package:lostfound/screens/claims/claim_form_screen.dart';
 import 'package:lostfound/screens/claims/item_claims_screen.dart';
+import 'package:lostfound/screens/items/photo_viewer_screen.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   const ItemDetailScreen({super.key, required this.item});
@@ -120,11 +121,20 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: ItemPhoto(url: item.photoUrl),
+          GestureDetector(
+            onTap: item.photoUrl == null
+                ? null
+                : () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PhotoViewerScreen(url: item.photoUrl!),
+                    ),
+                  ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: ItemPhoto(url: item.photoUrl),
+              ),
             ),
           ),
           const SizedBox(height: 16),
