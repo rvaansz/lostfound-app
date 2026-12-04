@@ -11,6 +11,7 @@ import 'package:lostfound/screens/home_shell.dart';
 import 'package:lostfound/services/claim_service.dart';
 import 'package:lostfound/services/item_service.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +52,9 @@ class LostFoundApp extends StatelessWidget {
       title: 'LostFound',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.teal),
+      locale: const Locale('id'),
+      supportedLocales: const [Locale('id'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const AuthGate(),
     );
   }
