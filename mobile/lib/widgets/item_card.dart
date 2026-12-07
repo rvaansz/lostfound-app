@@ -62,7 +62,7 @@ class ItemCard extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         StatusChip(status: item.status),
-                        if (extra != null) extra!,
+                        ?extra,
                       ],
                     ),
                   ],
