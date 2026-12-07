@@ -20,6 +20,15 @@ class ItemFilter {
   final DateTime? dateFrom;
   final DateTime? dateTo;
 
+  /// Salinan filter dengan kategori diganti (null berarti semua kategori).
+  ItemFilter withCategory(int? id) => ItemFilter(
+        categoryId: id,
+        locationId: locationId,
+        status: status,
+        dateFrom: dateFrom,
+        dateTo: dateTo,
+      );
+
   /// Jumlah filter yang diubah dari bawaan (rentang tanggal dihitung satu).
   int get activeCount =>
       (categoryId != null ? 1 : 0) +
@@ -28,10 +37,10 @@ class ItemFilter {
       (dateFrom != null ? 1 : 0);
 
   Map<String, String> toQuery() => {
-    if (categoryId != null) 'category_id': '$categoryId',
-    if (locationId != null) 'location_id': '$locationId',
-    if (status != 'all') 'status': status,
-    if (dateFrom != null) 'date_from': formatApiDate(dateFrom!),
-    if (dateTo != null) 'date_to': formatApiDate(dateTo!),
-  };
+        if (categoryId != null) 'category_id': '$categoryId',
+        if (locationId != null) 'location_id': '$locationId',
+        if (status != 'all') 'status': status,
+        if (dateFrom != null) 'date_from': formatApiDate(dateFrom!),
+        if (dateTo != null) 'date_to': formatApiDate(dateTo!),
+      };
 }

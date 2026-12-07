@@ -31,6 +31,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _select(int index) {
+    if (index == _index) return;
+
     setState(() => _index = index);
     if (index == 1) _history.refreshAll();
   }
@@ -38,9 +40,13 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
+      body: _FadeIndexedStack(
         index: _index,
-        children: const [DashboardScreen(), HistoryScreen(), ProfileScreen()],
+        children: const [
+          DashboardScreen(),
+          HistoryScreen(),
+          ProfileScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -48,17 +54,57 @@ class _HomeShellState extends State<HomeShell> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            selectedIcon: Icon(Icons.home_rounded),
             label: 'Beranda',
           ),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Riwayat'),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+            icon: Icon(Icons.history_rounded),
+            selectedIcon: Icon(Icons.history_rounded),
+            label: 'Riwayat',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
             label: 'Profil',
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Seperti IndexedStack, tetapi perpindahan tab berupa fade dan geser halus.
+/// Semua tab tetap hidup sehingga posisi gulir dan datanya tidak hilang.
+class _FadeIndexedStack extends StatelessWidget {
+  const _FadeIndexedStack({required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < children.length; i++)
+          ExcludeSemantics(
+            excluding: i != index,
+            child: IgnorePointer(
+              ignoring: i != index,
+              child: AnimatedOpacity(
+                opacity: i == index ? 1 : 0,
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOut,
+                child: AnimatedSlide(
+                  offset: i == index ? Offset.zero : const Offset(0, 0.015),
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  child: TickerMode(enabled: i == index, child: children[i]),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
