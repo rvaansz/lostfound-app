@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Foto barang dengan latar saat memuat dan efek muncul halus.
 class ItemPhoto extends StatelessWidget {
   const ItemPhoto({super.key, required this.url, this.fit = BoxFit.cover});
 
@@ -18,13 +19,23 @@ class ItemPhoto extends StatelessWidget {
 
     if (url == null) return placeholder;
 
-    return Image.network(
-      url!,
-      fit: fit,
-      errorBuilder: (context, error, stackTrace) => placeholder,
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+    return ColoredBox(
+      color: scheme.surfaceContainerHighest,
+      child: Image.network(
+        url!,
+        fit: fit,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded) return child;
+
+          return AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOut,
+            child: child,
+          );
+        },
+        errorBuilder: (context, error, stackTrace) => placeholder,
+      ),
     );
   }
 }
