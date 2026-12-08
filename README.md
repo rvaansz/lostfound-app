@@ -165,6 +165,15 @@ Akun ini hanya untuk pengembangan lokal dan harus diganti jika backend dipasang 
 - [Rancangan database (ERD)](docs/erd.md)
 - [Dokumentasi API](docs/api.md)
 
+## Pengujian
+
+```bash
+cd mobile && flutter test        # unit test dan widget test
+cd backend && php artisan test   # feature test API
+```
+
+Strategi, cakupan, dan hasil pengujian ada di [docs/testing.md](docs/testing.md).
+
 ## Konvensi commit
 
 Riwayat commit memakai format [Conventional Commits](https://www.conventionalcommits.org/) dan dikerjakan bertahap per fitur:

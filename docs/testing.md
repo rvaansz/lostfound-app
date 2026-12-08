@@ -1,0 +1,165 @@
+# Pengujian LostFound
+
+Dokumen ini merangkum strategi, cara menjalankan, dan hasil pengujian aplikasi LostFound. Isi tabel hasil dan lampirkan bukti setelah tes dijalankan, lalu pakai dokumen ini sebagai bahan bab pengujian pada laporan.
+
+## 1. Strategi pengujian
+
+| Tingkat | Alat | Yang diuji |
+|---|---|---|
+| Unit test (Flutter) | `flutter_test`, `http/testing` (MockClient) | Model data, filter, format tanggal, klien API, daftar berhalaman, logika autentikasi |
+| Widget test (Flutter) | `flutter_test`, `provider` | Tampilan dan interaksi widget serta layar login dan daftar |
+| Feature test (Laravel) | PHPUnit, Laravel Sanctum | Endpoint API: autentikasi, laporan, klaim, hak akses, dan perubahan status |
+| Pengujian fungsional manual (black-box) | Emulator atau HP, Postman | Alur lengkap dari sudut pandang pengguna, dari aplikasi sampai database |
+
+Pengujian otomatis memakai server palsu (MockClient) di sisi Flutter dan database sementara (SQLite di memori) di sisi Laravel, sehingga tidak menyentuh data asli. Pengujian manual dilakukan terhadap sistem yang berjalan utuh: aplikasi, API, dan MySQL.
+
+## 2. Cara menjalankan
+
+### Aplikasi Flutter
+
+```bash
+cd mobile
+flutter test --reporter expanded
+flutter test --coverage        # opsional, menghasilkan coverage/lcov.info
+```
+
+### Backend Laravel
+
+Pastikan `backend/phpunit.xml` memakai database sementara, yaitu baris `DB_CONNECTION` bernilai `sqlite` dan `DB_DATABASE` bernilai `:memory:` dalam keadaan aktif (tidak diberi komentar). Tes memakai `RefreshDatabase`, yang menghapus isi database yang dipakai.
+
+```bash
+cd backend
+php artisan test --testdox
+```
+
+## 3. Cakupan pengujian otomatis
+
+### Flutter: unit test (`mobile/test/unit/`)
+
+| File | Fokus |
+|---|---|
+| `item_test.dart` | Pembacaan JSON laporan, format jam, relasi yang tidak dimuat, konversi waktu |
+| `claim_test.dart` | Pembacaan JSON klaim, kontak, alasan penolakan |
+| `item_filter_test.dart` | Parameter query filter, nilai bawaan, penghitung filter aktif |
+| `formatters_test.dart` | Format tanggal API dan tanggal tampilan berbahasa Indonesia |
+| `api_client_test.dart` | Header, token, query, body JSON dan multipart, pemetaan pesan error, penanganan 401 |
+| `paged_controller_test.dart` | Muat awal, halaman berikutnya, error, respons lama diabaikan, reset |
+| `auth_provider_test.dart` | Login, daftar, buka aplikasi dengan token, sesi berakhir, keluar |
+
+### Flutter: widget test (`mobile/test/widget/`)
+
+| File | Fokus |
+|---|---|
+| `status_chips_test.dart` | Label status laporan, status klaim, dan jenis laporan |
+| `item_card_test.dart` | Isi kartu laporan, ketukan, widget tambahan, ikon tanpa foto |
+| `claim_card_test.dart` | Petunjuk pada kartu klaim untuk tiap status |
+| `dropdown_field_test.dart` | Validasi dan pemilihan pada dropdown form |
+| `login_screen_test.dart` | Validasi form, login gagal dan berhasil, tombol lihat password |
+| `register_screen_test.dart` | Validasi kolom wajib, konfirmasi password, nomor HP |
+
+### Laravel: feature test (`backend/tests/Feature/`)
+
+| File | Fokus |
+|---|---|
+| `AuthApiTest.php` | Daftar, login, profil, keluar, perlindungan token, role tidak bisa ditentukan sendiri |
+| `ItemApiTest.php` | Membuat laporan dan foto, validasi, filter status dan pencarian, hak akses ubah dan hapus, riwayat |
+| `ClaimFlowTest.php` | Mengajukan klaim, aturan klaim, setujui dan tolak, perubahan status laporan, hak akses, kontak, riwayat klaim |
+
+## 4. Hasil pengujian otomatis
+
+Isi setelah menjalankan tes.
+
+| Bagian | Jumlah tes | Lulus | Gagal | Tanggal |
+|---|---|---|---|---|
+| Flutter (unit dan widget) | | | | |
+| Laravel (feature) | | | | |
+
+Lingkungan pengujian:
+
+| Komponen | Versi |
+|---|---|
+| Flutter / Dart | |
+| PHP / Laravel | |
+| MySQL (XAMPP) | |
+| Perangkat uji (emulator atau HP, versi Android) | |
+
+## 5. Pengujian fungsional manual
+
+Isi kolom hasil aktual dan status (Berhasil atau Gagal) setelah menjalankan setiap skenario. Siapkan tiga akun: A (penemu), B (pengklaim), dan C (pengklaim kedua).
+
+### Autentikasi
+
+| Kode | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| A-01 | Daftar akun baru dengan data valid | Masuk ke beranda, data user ada di tabel `users` | | |
+| A-02 | Daftar dengan email yang sudah dipakai | Pesan "Email sudah digunakan." | | |
+| A-03 | Daftar dengan konfirmasi password berbeda | Pesan "Password tidak sama" | | |
+| A-04 | Login dengan data yang benar | Masuk ke beranda | | |
+| A-05 | Login dengan password salah | Pesan "Email atau password salah" | | |
+| A-06 | Tutup aplikasi lalu buka lagi setelah login | Langsung ke beranda tanpa login ulang | | |
+| A-07 | Keluar lewat tab Profil | Kembali ke login tanpa pesan sesi berakhir | | |
+| A-08 | Hapus token di tabel `personal_access_tokens`, lalu muat ulang daftar | Kembali ke login dengan pesan sesi berakhir | | |
+
+### Laporan barang
+
+| Kode | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| L-01 | Buat laporan kehilangan tanpa foto | Muncul di tab Hilang dengan ikon pengganti | | |
+| L-02 | Buat laporan penemuan tanpa foto | Ditolak dengan pesan foto wajib dilampirkan | | |
+| L-03 | Buat laporan penemuan dengan foto dari kamera | Muncul di tab Ditemukan lengkap dengan foto | | |
+| L-04 | Kirim form laporan dalam keadaan kosong | Pesan validasi pada kolom wajib | | |
+| L-05 | Ketuk sebuah laporan | Detail menampilkan foto, kategori, lokasi, waktu, pelapor, deskripsi | | |
+| L-06 | Ketuk foto pada detail | Foto tampil layar penuh dan bisa di-zoom | | |
+
+### Pencarian dan filter
+
+| Kode | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| P-01 | Cari kata "dompet" | Hanya laporan yang cocok | | |
+| P-02 | Filter kategori dan lokasi | Daftar tersaring, ikon filter menampilkan angka | | |
+| P-03 | Filter rentang tanggal | Hanya laporan pada rentang itu | | |
+| P-04 | Filter status "Semua status" | Laporan selesai ikut tampil | | |
+| P-05 | Gulir sampai bawah pada daftar lebih dari 10 laporan | Halaman berikutnya dimuat otomatis | | |
+
+### Klaim dan verifikasi
+
+| Kode | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| K-01 | B mengajukan klaim pada laporan penemuan A | Klaim terkirim, status laporan Dalam verifikasi | | |
+| K-02 | B mengajukan klaim lagi pada laporan yang sama | Pesan sudah mengajukan klaim | | |
+| K-03 | A membuka laporannya sendiri | Tombol Lihat klaim, bukan Ajukan klaim | | |
+| K-04 | A membuka klaim B, ketuk Tolak, alasan kosong | Tombol konfirmasi nonaktif | | |
+| K-05 | A menolak klaim B dengan alasan | Klaim Ditolak, laporan kembali Terbuka | | |
+| K-06 | B dan C mengklaim, A menyetujui klaim B | Klaim B Disetujui dengan kontak, klaim C otomatis Ditolak, laporan Selesai | | |
+| K-07 | B membuka Riwayat, Klaim Saya | Status Disetujui dan nomor HP penemu tampil | | |
+| K-08 | Laporan selesai pada dashboard | Hilang dari dashboard bawaan, tetap ada di Riwayat | | |
+
+### Riwayat dan profil
+
+| Kode | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| R-01 | A membuka Riwayat, Laporan Saya saat ada klaim menunggu | Lencana jumlah klaim menunggu tampil | | |
+| R-02 | Keluar, lalu masuk dengan akun lain | Riwayat hanya berisi data akun yang baru | | |
+| R-03 | Buka tab Profil | Nama, email, NIM, dan nomor HP tampil | | |
+
+## 6. Bukti pengujian
+
+Simpan bukti di `docs/screenshots/testing/` dan tautkan di laporan:
+
+- Tangkapan layar hasil `flutter test --reporter expanded` yang menunjukkan jumlah tes lulus.
+- Tangkapan layar hasil `php artisan test --testdox`.
+- Tangkapan layar tiap skenario manual yang penting (minimal alur klaim: K-01, K-05, K-06, K-07).
+- Tangkapan layar tabel di phpMyAdmin yang menunjukkan perubahan data, misalnya kolom `status` pada `items` dan `claims`.
+
+## 7. Temuan selama pengembangan dan pengujian
+
+Daftar ini bisa langsung dipakai pada bagian pembahasan laporan.
+
+| Temuan | Penyebab | Perbaikan |
+|---|---|---|
+| Respons pembuatan laporan menampilkan status kosong | Model baru belum membawa nilai bawaan dari database | Status `open` diisi eksplisit saat membuat laporan |
+| Tanggal hari ini ditolak pada pukul 00.00 sampai 07.00 WIB | Zona waktu aplikasi UTC, sehingga "hari ini" di server masih kemarin | Zona waktu aplikasi diubah ke `Asia/Jakarta` |
+| Pengguna tetap di layar lama saat token tidak berlaku | Respons 401 hanya ditampilkan sebagai pesan error | Klien API memicu keluar otomatis dan kembali ke halaman login |
+| Pesan error berbahasa Inggris dan memuat nama class PHP | Pesan bawaan Laravel diteruskan apa adanya | Terjemahan validasi di server dan pemetaan pesan di klien |
+| Dashboard dipenuhi laporan yang sudah selesai | Tidak ada filter bawaan pada status | Filter status `active` menjadi bawaan di dashboard |
+| Data riwayat akun sebelumnya bisa terlihat setelah ganti akun | Data riwayat disimpan di provider yang hidup selama aplikasi berjalan | Data riwayat dikosongkan saat keluar |
