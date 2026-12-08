@@ -18,19 +18,21 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  ApiClient(this._tokenStorage);
+  ApiClient(this._tokenStorage, {http.Client? client})
+    : _http = client ?? http.Client();
 
   final TokenStorage _tokenStorage;
+  final http.Client _http;
 
   /// Dipanggil saat server menjawab 401 untuk request yang membawa token.
   void Function()? onUnauthorized;
 
   Future<dynamic> get(String path, {Map<String, String>? query}) =>
-      _send((headers) => http.get(_uri(path, query), headers: headers));
+      _send((headers) => _http.get(_uri(path, query), headers: headers));
 
   Future<dynamic> post(String path, {Map<String, dynamic>? body}) => _send(
     (headers) =>
-        http.post(_uri(path), headers: headers, body: jsonEncode(body ?? {})),
+        _http.post(_uri(path), headers: headers, body: jsonEncode(body ?? {})),
   );
 
   Future<dynamic> postMultipart(
@@ -51,7 +53,7 @@ class ApiClient {
       );
     }
 
-    final streamed = await request.send();
+    final streamed = await _http.send(request);
     return http.Response.fromStream(streamed);
   }, timeout: const Duration(seconds: 60));
 
