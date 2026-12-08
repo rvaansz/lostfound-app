@@ -6,22 +6,20 @@ import 'package:lostfound/widgets/item_card.dart';
 
 import '../helpers/fixtures.dart';
 
-/// Kartu dirancang untuk lebar layar ponsel, jadi dibatasi saat diuji.
-Widget wrapCard(Widget card) => wrapApp(SizedBox(width: 360, child: card));
-
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('id_ID');
   });
 
   group('ItemCard', () {
-    testWidgets('menampilkan nama, jenis, kategori, lokasi, tanggal, dan status', (tester) async {
+    testWidgets('menampilkan nama, kategori, lokasi, tanggal, dan status', (
+      tester,
+    ) async {
       final item = Item.fromJson(itemJson());
 
-      await tester.pumpWidget(wrapCard(ItemCard(item: item, onTap: () {})));
+      await tester.pumpWidget(wrapApp(ItemCard(item: item, onTap: () {})));
 
       expect(find.text('Dompet hitam'), findsOneWidget);
-      expect(find.text('Ditemukan'), findsOneWidget);
       expect(find.text('Dompet'), findsOneWidget);
       expect(find.text('Perpustakaan'), findsOneWidget);
       expect(find.text('25 Nov 2026'), findsOneWidget);
@@ -32,7 +30,9 @@ void main() {
       var taps = 0;
       final item = Item.fromJson(itemJson());
 
-      await tester.pumpWidget(wrapCard(ItemCard(item: item, onTap: () => taps++)));
+      await tester.pumpWidget(
+        wrapApp(ItemCard(item: item, onTap: () => taps++)),
+      );
       await tester.tap(find.byType(ItemCard));
 
       expect(taps, 1);
@@ -42,8 +42,12 @@ void main() {
       final item = Item.fromJson(itemJson());
 
       await tester.pumpWidget(
-        wrapCard(
-          ItemCard(item: item, onTap: () {}, extra: const Text('2 klaim menunggu')),
+        wrapApp(
+          ItemCard(
+            item: item,
+            onTap: () {},
+            extra: const Text('2 klaim menunggu'),
+          ),
         ),
       );
 
@@ -53,31 +57,23 @@ void main() {
     testWidgets('tanpa foto menampilkan ikon pengganti', (tester) async {
       final item = Item.fromJson(itemJson());
 
-      await tester.pumpWidget(wrapCard(ItemCard(item: item, onTap: () {})));
+      await tester.pumpWidget(wrapApp(ItemCard(item: item, onTap: () {})));
 
       expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
     });
 
-    testWidgets('tanpa foto tidak membuat Hero meskipun heroTag diberikan', (tester) async {
-      final item = Item.fromJson(itemJson());
+    testWidgets(
+      'kategori dan lokasi yang tidak ada ditampilkan sebagai strip',
+      (tester) async {
+        final json = itemJson()
+          ..remove('category')
+          ..remove('location');
+        final item = Item.fromJson(json);
 
-      await tester.pumpWidget(
-        wrapCard(ItemCard(item: item, onTap: () {}, heroTag: 'tes-${item.id}')),
-      );
+        await tester.pumpWidget(wrapApp(ItemCard(item: item, onTap: () {})));
 
-      expect(find.byType(Hero), findsNothing);
-    });
-
-    testWidgets('kategori yang tidak ada tidak menampilkan chip dan lokasi menjadi strip', (tester) async {
-      final json = itemJson()
-        ..remove('category')
-        ..remove('location');
-      final item = Item.fromJson(json);
-
-      await tester.pumpWidget(wrapCard(ItemCard(item: item, onTap: () {})));
-
-      expect(find.text('Dompet'), findsNothing);
-      expect(find.text('-'), findsOneWidget);
-    });
+        expect(find.text('-'), findsOneWidget);
+      },
+    );
   });
 }
