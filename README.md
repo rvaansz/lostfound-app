@@ -137,15 +137,33 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api
 
 Ganti `192.168.1.10` dengan alamat IP komputer kamu.
 
+## Database
+
+Script SQL lengkap (struktur tabel, data master, akun uji, dan data contoh) tersedia di [database/lostfound.sql](database/lostfound.sql) dan dapat diimpor langsung melalui phpMyAdmin tanpa menjalankan migrasi atau seeder.
+
+Jika ingin membangun ulang database dari awal lewat Laravel:
+
+```bash
+cd backend
+php artisan migrate:fresh --seed
+php artisan db:seed --class=DemoDataSeeder
+```
+
 ### Akun uji
 
-Seeder membuat satu akun admin untuk pengembangan lokal:
+Semua akun di bawah menggunakan password `password`.
 
-| Email | Password | Peran |
-|---|---|---|
-| `admin@lostfound.test` | `password` | Admin |
+| Email | Peran | Sumber |
+| --- | --- | --- |
+| `admin@lostfound.test` | Admin | `DatabaseSeeder` |
+| `budi@lostfound.test` | Mahasiswa | `DemoDataSeeder` |
+| `sari@lostfound.test` | Mahasiswa | `DemoDataSeeder` |
+| `rina@lostfound.test` | Mahasiswa | `DemoDataSeeder` |
+| `dimas@lostfound.test` | Mahasiswa | `DemoDataSeeder` |
 
-Akun ini hanya untuk pengembangan lokal dan harus diganti jika backend dipasang di lingkungan lain. Akun pengguna biasa dibuat lewat layar **Daftar** di aplikasi. Untuk mencoba alur klaim secara lengkap, daftarkan minimal dua akun.
+### Data contoh (untuk demo)
+
+`DemoDataSeeder` mengisi 12 laporan (7 penemuan dan 5 kehilangan) beserta empat klaim pada berbagai status (menunggu, disetujui, dan ditolak) agar alur verifikasi dapat langsung dicoba setelah impor SQL.
 
 ## Alur klaim dan status laporan
 
